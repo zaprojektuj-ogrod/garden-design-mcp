@@ -204,7 +204,8 @@ export function normaliseObjectSpec(spec: ObjectSpec): Record<string, unknown> {
 }
 
 const OBJECT_WRITE_TOOLS = new Set(["add_object", "add_objects", "update_object", "update_objects"]);
-const OBJECT_READ_TOOLS = new Set(["get_objects", "get_objects_in_zone"]);
+// get_full_state carries the objects too (`{ objects: [...] }`, its zones untouched): B81
+const OBJECT_READ_TOOLS = new Set(["get_objects", "get_objects_in_zone", "get_full_state"]);
 
 /**
  * Objects keep `elevation` (the catalog's raised beds and planters lift plants by it) and a
