@@ -67,7 +67,7 @@ interface PlantingSizes {
 /** What get_objects gives of a plant or a shape (editor units; a shape's height in metres) */
 interface PlacedObject {
   id: string; type: string; x: number; y: number; width?: number; height?: number; rotation?: number;
-  productId?: string; shape?: { shapeId: string; heightM: number };
+  productId?: string; label?: string; shape?: { shapeId: string; heightM: number };
 }
 
 /** A canopy plant_zones keeps clear of within its layer; no height = in every layer */
@@ -231,7 +231,13 @@ const textResult = (value: unknown, name = "", args: Record<string, unknown> = {
 /** Previews are re-read on every later turn too: 800 px is enough to check a layout */
 const PREVIEW_SIZE = 800;
 
+/** Labelled as there before the design ("Istniejący dąb (zostaje)"), not just beside such a plant ("Runo przy istniejącym dębie") */
+const EXISTING = /^\W*(istniej|existing)|\((zostaj|stays|to keep)/i;
+
 export function createDispatcher(send: Send, designGuide: string) {
+  // Where plant_zones has planted in this session, m. Places, not ids: a page reload gives the objects new ids
+  const plantedHere: Pt[] = [];
+
   async function siteState() {
     const [info, zones] = (await Promise.all([
       send("get_garden_info", {}),
@@ -435,8 +441,20 @@ export function createDispatcher(send: Send, designGuide: string) {
             });
             continue;
           }
+          const kept: Array<{ id: string; label?: string; x: number; y: number }> = [];
           if (spec.replace) {
-            const gone = new Set(plantsNow.filter((c) => c.id && inside(c, zone.poly)).map((c) => c.id));
+            const inBed = new Map(plantsNow.filter((c) => c.id && inside(c, zone.poly)).map((c) => [c.id, c]));
+            // What was there before the design stays (B89): labelled so, or a tree plant_zones did not plant
+            for (const [id, c] of inBed) {
+              const o = objectList.find((q) => q.id === id)!;
+              const x = o.x / DPM, y = o.y / DPM;
+              const tree = c.heightM !== undefined && layerOf(c.heightM) === "tree";
+              if (EXISTING.test(o.label ?? "") || (tree && !plantedHere.some((p) => Math.hypot(p.x - x, p.y - y) < 0.1))) {
+                inBed.delete(id);
+                kept.push({ id, ...(o.label ? { label: o.label } : {}), x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 });
+              }
+            }
+            const gone = new Set(inBed.keys());
             removed.push(...gone);
             plantsNow = plantsNow.filter((c) => !gone.has(c.id));
           }
@@ -535,10 +553,12 @@ export function createDispatcher(send: Send, designGuide: string) {
             ...(matM2 > 0 ? { groundCoverShare: r2(matShare) } : {}),
             ...(sized ? { coverByLayer: { ground: r2(cover.layers.ground), shrub: r2(cover.layers.shrub), tree: r2(cover.layers.tree) } } : {}),
             ...(Object.keys(short).length ? { short: Object.fromEntries(Object.entries(short).map(([k, v]) => [nameOf(k), v])) } : {}),
+            ...(kept.length ? { kept } : {}),
             ...(missing.length ? { missing } : {}),
             ...(warnings.length ? { warnings } : {}),
           });
         }
+        plantedHere.push(...objects.map((o) => ({ x: o.x as number, y: o.y as number })));
         if (removed.length) await send("delete_objects", { ids: removed });
         let added: { issues?: unknown; error?: string } = {};
         if (objects.length) {

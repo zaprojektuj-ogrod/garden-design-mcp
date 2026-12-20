@@ -123,7 +123,10 @@ function convertResultDeep(obj: Record<string, unknown>): unknown {
   const result: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(obj)) {
-    if (COORDINATE_FIELDS.has(key) && typeof value === "number") {
+    if (key === "house") {
+      // The designer's own house (G36): its description is in metres already (B91)
+      result[key] = value;
+    } else if (COORDINATE_FIELDS.has(key) && typeof value === "number") {
       result[key] = value / DPM;
     } else if (key === "points" && Array.isArray(value)) {
       result[key] = value.map((point) => {

@@ -404,7 +404,7 @@ export const tools: Tool[] = [
               },
               layout: { type: "string", enum: ["groups", "row"], description: "groups for beds, row for a hedge or screen; default row when the zone is narrower than 1.6 plants" },
               coverage: { type: "number", description: "Target canopy cover of the zone (default 0.9)" },
-              replace: { type: "boolean", description: "Remove the plants already in the zone first (to redo it)" },
+              replace: { type: "boolean", description: "Remove the plants already in the zone first (to redo it). Plants whose label starts with \"Existing\" / \"Istniejący\", and trees plant_zones did not plant in this session, stay and come back as `kept`: remove one with delete_objects only if the user wants it gone" },
             },
             required: ["zoneId", "plants"],
           },

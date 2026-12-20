@@ -79,8 +79,8 @@ export const tools: Tool[] = [
         lowSide: { type: "string", enum: ["front", "back", "left", "right"], description: "shed: the side the slope falls towards" },
         chimneys: {
           type: "array",
-          description: "Replaces the house's chimneys. x, z: centre in the house frame; top: ground to the chimney top",
-          items: { type: "object", properties: { x: { type: "number" }, z: { type: "number" }, width: { type: "number" }, depth: { type: "number" }, top: { type: "number" }, material: { type: "string", enum: ["brick", "render", "metal"] }, color: COLOR } },
+          description: "Replaces the house's chimneys. x, z: centre in the house frame; top: ground to the chimney top; width, depth: 0.5 m each if left out",
+          items: { type: "object", properties: { x: { type: "number" }, z: { type: "number" }, width: { type: "number" }, depth: { type: "number" }, top: { type: "number" }, material: { type: "string", enum: ["brick", "render", "metal"] }, color: COLOR }, required: ["x", "z", "top"] },
         },
         solar: {
           type: "array",
