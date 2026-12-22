@@ -260,7 +260,7 @@ export const tools: Tool[] = [
         query: {
           type: "string",
           description:
-            "Optional substring match (case-insensitive) on botanicalName OR commonName. No diacritic stripping — pass terms as they appear in the locale (e.g. 'Jeżówka', not 'jezowka'). Exact matches are ranked first.",
+            "Optional substring match (case-insensitive) on botanicalName, commonName or the catalogue's product name. No diacritic stripping — pass terms as they appear in the locale (e.g. 'Jeżówka', not 'jezowka'). Exact matches are ranked first.",
         },
         kind: {
           type: "array",
@@ -289,7 +289,7 @@ export const tools: Tool[] = [
         },
         foliageType: {
           type: "string",
-          description: "Exact match against the plant's foliageType. Use a value from get_plant_attributes.foliageType.",
+          description: "Match against the plant's foliageType (case-insensitive). Use a value from get_plant_attributes.foliageType.",
         },
         maintenanceLevel: {
           type: "array",
